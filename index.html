@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Smart Task Manager</title>
+    
+    <!-- Link to Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Link to Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Tailwind configuration to use Inter and enable class-based dark mode -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 flex items-center justify-center min-h-screen font-sans transition-colors duration-300">
+
+    <!-- Main App Container -->
+    <div class="bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-xl shadow-lg w-full max-w-lg mx-4 relative">
+        
+        <!-- Theme Toggle Button -->
+        <div class="absolute top-4 right-4">
+            <button id="theme-toggle" class="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500">
+                <svg id="theme-icon-light" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <svg id="theme-icon-dark" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            </button>
+        </div>
+
+        <!-- Main Heading -->
+        <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 text-center mb-2">✨ Smart Task Manager</h1>
+        <p class="text-center text-gray-500 dark:text-gray-400 mb-6">Your intelligent to-do list</p>
+        
+        <!-- Gemini Feature: Suggest Tasks -->
+        <div class="bg-blue-50 dark:bg-gray-700/50 border border-blue-200 dark:border-gray-600 p-4 rounded-lg mb-6">
+            <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">Feeling stuck? Let's brainstorm!</h2>
+            <div id="suggest-form" class="flex flex-col sm:flex-row gap-3">
+                <input 
+                    type="text" 
+                    id="goal-input" 
+                    placeholder="Enter a goal, e.g., 'Plan a trip'" 
+                    class="flex-grow w-full px-4 py-2 text-gray-700 bg-white dark:bg-gray-700 dark:text-gray-200 dark:placeholder-gray-400 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition-shadow" 
+                >
+                <button 
+                    id="suggest-button"
+                    class="bg-blue-500 text-white font-semibold px-4 py-2 sm:px-6 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-300 flex items-center justify-center"
+                >
+                    <span class="button-text">✨ Suggest</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Form for adding new tasks manually -->
+        <form id="task-form" class="flex flex-col sm:flex-row gap-3 mb-6">
+            <input 
+                type="text" 
+                id="task-input" 
+                placeholder="Or add a single task manually..." 
+                class="flex-grow w-full px-4 py-2 text-gray-700 bg-white dark:bg-gray-700 dark:text-gray-200 dark:placeholder-gray-400 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 transition-shadow" 
+                required
+            >
+            <button 
+                type="submit" 
+                class="bg-gray-700 text-white font-semibold px-6 py-2 rounded-lg hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors duration-300"
+            >
+                Add Task
+            </button>
+        </form>
+        
+        <!-- Unordered list to display active tasks -->
+        <ul id="task-list" class="space-y-3">
+            <!-- Active tasks will be added here -->
+        </ul>
+
+        <!-- Divider and Completed Tasks Section -->
+        <div id="completed-section" class="hidden mt-6">
+            <hr class="mb-4 border-gray-200 dark:border-gray-600">
+            <button id="completed-toggle" class="flex items-center justify-between w-full text-left">
+                <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-200">Finished Tasks</h2>
+                <svg id="toggle-arrow" class="w-5 h-5 text-gray-500 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <ul id="completed-task-list" class="space-y-3 mt-3 hidden">
+                <!-- Completed tasks will move here -->
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DOM Element References ---
+        const taskForm = document.getElementById('task-form');
+        const taskInput = document.getElementById('task-input');
+        const taskList = document.getElementById('task-list');
+        const suggestButton = document.getElementById('suggest-button');
+        const goalInput = document.getElementById('goal-input');
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIconLight = document.getElementById('theme-icon-light');
+        const themeIconDark = document.getElementById('theme-icon-dark');
+        const htmlEl = document.documentElement;
+        const completedSection = document.getElementById('completed-section');
+        const completedToggle = document.getElementById('completed-toggle');
+        const completedTaskList = document.getElementById('completed-task-list');
+        const toggleArrow = document.getElementById('toggle-arrow');
+
+        // --- API Configuration ---
+        const API_KEY = ""; // Leave as-is, will be handled by the environment
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${API_KEY}`;
+
+        // --- Theme Management ---
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                htmlEl.classList.add('dark');
+                themeIconLight.classList.remove('hidden');
+                themeIconDark.classList.add('hidden');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                htmlEl.classList.remove('dark');
+                themeIconLight.classList.add('hidden');
+                themeIconDark.classList.remove('hidden');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        setTheme(savedTheme);
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlEl.classList.contains('dark') ? 'light' : 'dark';
+            setTheme(currentTheme);
+        });
+
+        // --- Gemini API Call Function ---
+        async function callGeminiAPI(prompt, buttonElement) {
+            buttonElement.disabled = true;
+            const originalText = buttonElement.innerHTML;
+            buttonElement.innerHTML = 'Thinking...';
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            tasks: { type: "ARRAY", items: { type: "STRING" } }
+                        }
+                    }
+                }
+            };
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+                const result = await response.json();
+                const jsonText = result.candidates[0].content.parts[0].text;
+                return JSON.parse(jsonText);
+            } catch (error) {
+                console.error("Gemini API call failed:", error);
+                const modal = document.createElement('div');
+                modal.innerHTML = `<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4"><div class="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-xl text-center"><p class="text-gray-800 dark:text-gray-200">Sorry, there was an error communicating with the AI. Please try again.</p><button onclick="this.parentElement.parentElement.remove()" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg">OK</button></div></div>`;
+                document.body.appendChild(modal);
+                return null;
+            } finally {
+                buttonElement.innerHTML = originalText;
+                buttonElement.disabled = false;
+            }
+        }
+
+        // --- Task Management & Local Storage ---
+        function saveTasks() {
+            const tasks = [];
+            document.querySelectorAll('#task-list li').forEach(li => {
+                tasks.push({
+                    text: li.querySelector('span').textContent,
+                    completed: false
+                });
+            });
+            document.querySelectorAll('#completed-task-list li').forEach(li => {
+                tasks.push({
+                    text: li.querySelector('span').textContent,
+                    completed: true
+                });
+            });
+            localStorage.setItem('smartTasks', JSON.stringify(tasks));
+        }
+
+        function loadTasks() {
+            const savedTasks = JSON.parse(localStorage.getItem('smartTasks'));
+            if (savedTasks) {
+                savedTasks.forEach(task => addTask(task.text, task.completed, false));
+            }
+        }
+
+        function addTask(taskText, isCompleted = false, isNew = true) {
+            const li = document.createElement('li');
+            li.className = `flex items-center justify-between bg-gray-50 dark:bg-gray-700 p-3 rounded-lg shadow-sm transition-colors duration-300 ${isNew ? 'animate-fade-in' : ''}`;
+            
+            const leftContainer = document.createElement('div');
+            leftContainer.className = 'flex items-center gap-3';
+            
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = isCompleted;
+            checkbox.className = 'h-5 w-5 rounded border-gray-300 dark:border-gray-500 dark:bg-gray-600 text-blue-600 focus:ring-blue-500 cursor-pointer';
+            
+            const span = document.createElement('span');
+            span.className = 'text-gray-800 dark:text-gray-200 transition-all';
+            span.textContent = taskText;
+            
+            leftContainer.appendChild(checkbox);
+            leftContainer.appendChild(span);
+            
+            const rightContainer = document.createElement('div');
+            rightContainer.className = 'flex items-center gap-2';
+            
+            const breakdownButton = document.createElement('button');
+            breakdownButton.className = 'text-purple-500 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300 font-semibold transition-colors text-sm';
+            breakdownButton.innerHTML = `<span class="button-text">✨ Breakdown</span>`;
+            
+            const deleteButton = document.createElement('button');
+            deleteButton.className = 'text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-semibold transition-colors';
+            deleteButton.textContent = 'Delete';
+            
+            if (!isCompleted) {
+                rightContainer.appendChild(breakdownButton);
+            }
+            rightContainer.appendChild(deleteButton);
+            li.appendChild(leftContainer);
+            li.appendChild(rightContainer);
+            
+            if (isCompleted) {
+                span.classList.add('line-through', 'text-gray-400', 'dark:text-gray-500');
+                li.classList.add('bg-green-50', 'dark:bg-green-900/50');
+                completedTaskList.appendChild(li);
+            } else {
+                taskList.appendChild(li);
+            }
+            completedSection.classList.toggle('hidden', completedTaskList.children.length === 0);
+        }
+
+        // --- Event Listeners ---
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const taskText = taskInput.value.trim();
+            if (taskText !== '') {
+                addTask(taskText);
+                taskInput.value = '';
+                taskInput.focus();
+                saveTasks();
+            }
+        });
+
+        suggestButton.addEventListener('click', async () => {
+            const goal = goalInput.value.trim();
+            if (!goal) {
+                const modal = document.createElement('div');
+                modal.innerHTML = `<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4"><div class="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-xl text-center"><p class="text-gray-800 dark:text-gray-200">Please enter a goal first.</p><button onclick="this.parentElement.parentElement.remove()" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg">OK</button></div></div>`;
+                document.body.appendChild(modal);
+                return;
+            }
+            const prompt = `Generate a short list of 3-5 actionable tasks to achieve this goal: "${goal}". Do not add introductory or concluding text.`;
+            const result = await callGeminiAPI(prompt, suggestButton);
+            if (result && result.tasks) {
+                result.tasks.forEach(task => addTask(task));
+                goalInput.value = '';
+                saveTasks();
+            }
+        });
+
+        document.addEventListener('click', async (e) => {
+            const target = e.target;
+            const listItem = target.closest('li');
+            if (!listItem) return;
+
+            const parentList = listItem.parentElement;
+
+            if (target.type === 'checkbox') {
+                const isChecked = target.checked;
+                const taskText = listItem.querySelector('span').textContent;
+                listItem.remove(); // Remove from old list
+                addTask(taskText, isChecked, false); // Add to new list
+                saveTasks();
+            }
+            
+            if (target.textContent === 'Delete') {
+                listItem.classList.add('animate-fade-out');
+                setTimeout(() => {
+                    listItem.remove();
+                    completedSection.classList.toggle('hidden', completedTaskList.children.length === 0);
+                    saveTasks();
+                }, 300);
+            }
+            
+            if (parentList === taskList && target.closest('button')?.textContent.includes('Breakdown')) {
+                const breakdownButton = target.closest('button');
+                const taskText = listItem.querySelector('span').textContent;
+                const prompt = `Break down this complex task into a short list of 2-4 smaller, actionable sub-tasks: "${taskText}". The sub-tasks should be very concise.`;
+                
+                const result = await callGeminiAPI(prompt, breakdownButton);
+                
+                if (result && result.tasks) {
+                    result.tasks.forEach(subtask => addTask(subtask));
+                    listItem.classList.add('animate-fade-out');
+                    setTimeout(() => {
+                        listItem.remove()
+                        saveTasks();
+                    }, 300);
+                }
+            }
+        });
+        
+        completedToggle.addEventListener('click', () => {
+            completedTaskList.classList.toggle('hidden');
+            toggleArrow.classList.toggle('rotate-180');
+        });
+
+
+        // --- Styling & Animations ---
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fade-in {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-fade-in { animation: fade-in 0.3s ease-out; }
+            @keyframes fade-out {
+                from { opacity: 1; transform: scale(1); }
+                to { opacity: 0; transform: scale(0.9); }
+            }
+            .animate-fade-out { animation: fade-out 0.3s ease-in; }
+        `;
+        document.head.appendChild(style);
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', loadTasks);
+        
+    </script>
+</body>
+</html>
+
